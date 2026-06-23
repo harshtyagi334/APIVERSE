@@ -3,15 +3,14 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: "DUMMY_API_KEY",
+  apiKey: "", // removed
   authDomain: "dummy-project.firebaseapp.com",
   projectId: "dummy-project",
   storageBucket: "dummy-project.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:dummyappid123456",
-  measurementId: "G-DUMMY1234"
+  messagingSenderId: "",
+  appId: "",
+  measurementId: ""
 };
-
 
 // Note: For local development OAuth popup to work, add the local origins below
 // to the Firebase Console -> Authentication -> Settings -> Authorized domains.
@@ -20,7 +19,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 export const db = getFirestore(app);
-
 export const auth = getAuth(app);
 
 /**
