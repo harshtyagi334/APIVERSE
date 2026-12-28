@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import {
   Search, Menu, X, Zap, BookOpen, Users, Compass,
-  LogOut, LayoutDashboard, Tag, Moon,
+  LogOut, LayoutDashboard, Tag, Moon, Sun,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ import { useUser } from "@/hooks/useUser";
 
 export default function Navbar() {
   const { t } = useTranslation();
-  const { setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const { user } = useAuth();
   const { profile } = useUser();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -123,17 +123,15 @@ export default function Navbar() {
 
           {/* ── Right: Actions ── */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Gateway status — only at 2xl */}
-            <div className="hidden 2xl:flex items-center gap-2 px-3 py-1.5 bg-foreground/5 border border-border rounded-full text-[10px] font-mono tracking-widest text-foreground/60 whitespace-nowrap">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_6px_rgba(16,185,129,0.6)]" />
-              GATEWAY: ACTIVE
-            </div>
-
-            {/* Dark mode pill — only at xl */}
-            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 glass rounded-full border-border/50 text-[10px] font-black uppercase tracking-widest text-indigo-400 whitespace-nowrap">
-              <Moon className="w-3 h-3" />
-              DARK
-            </div>
+            <Button
+              variant="ghost"
+              className="hidden xl:flex items-center gap-2 px-3 py-1.5 glass rounded-full border-border/50 text-[10px] font-black uppercase tracking-widest text-indigo-400 whitespace-nowrap"
+              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+              aria-label={resolvedTheme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            >
+              {resolvedTheme === "dark" ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
+              {resolvedTheme}
+            </Button>
 
             {/* Sign-in / Avatar */}
             {user ? (
@@ -260,6 +258,7 @@ export default function Navbar() {
                 <Button
                   variant="ghost"
                   className="flex-1 rounded-xl h-12 glass text-[10px] font-black uppercase tracking-widest gap-2"
+                  aria-pressed={resolvedTheme === "light"}
                   onClick={() => setTheme("light")}
                 >
                   Light
@@ -267,6 +266,7 @@ export default function Navbar() {
                 <Button
                   variant="ghost"
                   className="flex-1 rounded-xl h-12 glass text-[10px] font-black uppercase tracking-widest gap-2"
+                  aria-pressed={resolvedTheme === "dark"}
                   onClick={() => setTheme("dark")}
                 >
                   <Moon className="w-4 h-4" /> Dark

@@ -1,4 +1,6 @@
+import { FREE_APIS } from "@/lib/free-apis";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Terminal, Globe, Code, Zap, Database, ShieldCheck } from "lucide-react";
@@ -67,8 +69,7 @@ export default function Home() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="max-w-2xl mx-auto text-lg md:text-xl text-foreground/50 mb-12 leading-relaxed font-light"
           >
-            High-performance API infrastructure for production-grade engineering.
-            Verified for reliability and elite developer experience.
+            Explore useful public APIs and their official documentation.
           </motion.p>
 
           {/* CTAs */}
@@ -78,19 +79,8 @@ export default function Home() {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
-            <Button
-              size="lg"
-              className="rounded-full px-12 h-16 bg-foreground text-background font-black uppercase tracking-widest text-xs hover:opacity-90 transition-opacity"
-            >
-              Initialize Gateway
-            </Button>
-            <Button
-              size="lg"
-              variant="ghost"
-              className="rounded-full px-12 h-16 border border-border text-foreground font-black uppercase tracking-widest text-xs bg-foreground/5 hover:bg-foreground/10 transition-colors"
-            >
-              View Documentation
-            </Button>
+            <Link to="/playground" className="inline-flex items-center justify-center rounded-full px-12 h-16 bg-foreground text-background font-black uppercase tracking-widest text-xs hover:opacity-90 transition-opacity">Open API Playground</Link>
+            <Link to="/marketplace" className="inline-flex items-center justify-center rounded-full px-12 h-16 border border-border text-foreground font-black uppercase tracking-widest text-xs bg-foreground/5 hover:bg-foreground/10 transition-colors">Browse API Directory</Link>
           </motion.div>
         </div>
 
@@ -100,7 +90,7 @@ export default function Home() {
             <Zap className="text-yellow-400 w-6 h-6" />
             <div className="text-xs">
               <div className="font-bold">Real-time Testing</div>
-              <div className="text-muted-foreground">99ms Latency</div>
+              <div className="text-muted-foreground">Public endpoints</div>
             </div>
           </div>
         </div>
@@ -109,7 +99,7 @@ export default function Home() {
           <div className="glass-premium p-4 rounded-2xl flex items-center gap-3">
             <Database className="text-indigo-400 w-6 h-6" />
             <div className="text-xs">
-              <div className="font-bold">15,000+ APIs</div>
+              <div className="font-bold">{FREE_APIS.length} free-access APIs</div>
               <div className="text-muted-foreground">Active Directory</div>
             </div>
           </div>
@@ -131,7 +121,7 @@ export default function Home() {
               <Terminal className="text-indigo-500 mb-6 w-12 h-12" />
               <h3 className="text-4xl font-bold mb-4 tracking-tight">Interactive Playground</h3>
               <p className="text-muted-foreground text-lg max-w-sm">
-                Test any REST, GraphQL, or WebSocket API instantly. No more context switching between docs and Postman.
+                Send real HTTP requests to public APIs, inspect responses, and save request templates.
               </p>
             </div>
             <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-indigo-500/10 blur-[80px] rounded-full pointer-events-none" />
@@ -153,9 +143,9 @@ export default function Home() {
             className="col-span-1 md:col-span-6 lg:col-span-4 p-8 rounded-[2.5rem] bg-gradient-to-br from-indigo-500/5 to-purple-600/20 border border-border hover:-translate-y-2 transition-transform duration-300"
           >
             <Code className="text-purple-500 mb-6 w-10 h-10" />
-            <h3 className="text-2xl font-bold mb-3 tracking-tight">AI SDK Generator</h3>
+            <h3 className="text-2xl font-bold mb-3 tracking-tight">OpenAPI Import</h3>
             <p className="text-muted-foreground">
-              Automatically generate production-ready SDKs in 15+ languages using our proprietary AI engine.
+              Import an OpenAPI or Swagger JSON document into the playground and load an operation to try.
             </p>
           </motion.div>
 
@@ -168,9 +158,9 @@ export default function Home() {
             className="col-span-1 md:col-span-3 lg:col-span-4 p-8 rounded-[2.5rem] bg-gradient-to-br from-pink-500/5 to-orange-500/10 border border-border hover:-translate-y-2 transition-transform duration-300"
           >
             <ShieldCheck className="text-pink-500 mb-6 w-10 h-10" />
-            <h3 className="text-2xl font-bold mb-3 tracking-tight">Enterprise Security</h3>
+            <h3 className="text-2xl font-bold mb-3 tracking-tight">Request Privacy</h3>
             <p className="text-muted-foreground">
-              Bank-grade encryption, JWT protection, and role-based access for all your API secrets.
+              Requests run from your browser. Saved request templates stay in this browser and omit common token fields.
             </p>
           </motion.div>
 
@@ -184,9 +174,9 @@ export default function Home() {
           >
             <div className="max-w-md">
               <Globe className="text-cyan-500 mb-6 w-12 h-12" />
-              <h3 className="text-4xl font-bold mb-4 tracking-tight">Global Network</h3>
+              <h3 className="text-4xl font-bold mb-4 tracking-tight">Free API Directory</h3>
               <p className="text-muted-foreground text-lg">
-                Connect your services with thousands of nodes globally with ultra-low latency.
+                Explore {FREE_APIS.length} public API entries, check provider docs, and try sample endpoints.
               </p>
             </div>
           </motion.div>
@@ -207,7 +197,7 @@ export default function Home() {
             READY TO JOIN THE <span className="text-indigo-500">ECOSYSTEM?</span>
           </motion.h2>
           <p className="text-muted-foreground max-w-xl mx-auto mb-10 text-lg">
-            Join thousands of developers building the future of the internet on APIVerse.
+            Explore public APIs and test the endpoints you plan to integrate.
           </p>
           <Button
             onClick={() => setIsAuthModalOpen(true)}

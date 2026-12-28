@@ -3,13 +3,13 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: "", // removed
-  authDomain: "dummy-project.firebaseapp.com",
-  projectId: "dummy-project",
-  storageBucket: "dummy-project.appspot.com",
-  messagingSenderId: "",
-  appId: "",
-  measurementId: ""
+  apiKey: "AIzaSyCSrPQiREvm4qviKbMS0_kDohjzj7H2qYA",
+  authDomain: "apiverse-2622f.firebaseapp.com",
+  projectId: "apiverse-2622f",
+  storageBucket: "apiverse-2622f.firebasestorage.app",
+  messagingSenderId: "168472585399",
+  appId: "1:168472585399:web:928d98076152db49911932",
+  measurementId: "G-1PB0SCSF0C"
 };
 
 // Note: For local development OAuth popup to work, add the local origins below
@@ -19,6 +19,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 export const db = getFirestore(app);
+
 export const auth = getAuth(app);
 
 /**

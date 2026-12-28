@@ -17,9 +17,10 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
   const handleGoogleLogin = async () => {
     try {
-      setIsLoading(true);
       const provider = new GoogleAuthProvider();
+      // Do not set state before popup to avoid browser blocking it due to lost user interaction context
       await signInWithPopup(auth, provider);
+      setIsLoading(true);
       toast.success("Successfully signed in!");
       onClose();
     } catch (error: any) {

@@ -24,7 +24,7 @@
         "headers": [
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com; img-src 'self' data: https://firebasestorage.googleapis.com; frame-src 'none';"
+            "value": "default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://api.crossref.org https://api.frankfurter.dev https://api.github.com https://api.open-meteo.com https://api.openbrewerydb.org https://api.weather.gov https://api.worldbank.org https://api.zippopotam.us https://date.nager.at https://earthquake.usgs.gov https://en.wikipedia.org https://eutils.ncbi.nlm.nih.gov https://geocoding-api.open-meteo.com https://hacker-news.firebaseio.com https://huggingface.co https://open.er-api.com https://openlibrary.org https://pokeapi.co https://prices.openfoodfacts.org https://registry.npmjs.org https://world.openfoodfacts.org https://www.dnd5eapi.co https://www.ebi.ac.uk; img-src 'self' data: https://firebasestorage.googleapis.com; frame-src 'none';"
           },
           {
             "key": "X-Frame-Options",
