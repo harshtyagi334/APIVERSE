@@ -11,6 +11,7 @@ export interface UserProfile {
   role: 'user' | 'admin';
   points: number;
   setupCompleted?: boolean;
+  preferences?: { emailNotifications?: boolean };
   createdAt: any;
 }
 

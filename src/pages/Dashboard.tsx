@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { 
     LayoutDashboard, Database, Activity, 
@@ -15,6 +15,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useUser } from "@/hooks/useUser";
+import { useAuth } from "@/lib/AuthContext";
+import { deleteUser, multiFactor, updateProfile } from "firebase/auth";
+import { deleteDoc, doc, setDoc, updateDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ErrorBoundary from "@/components/error-boundary";
@@ -31,7 +37,80 @@ const data = [
 
 export default function Dashboard() {
     const { profile, loading } = useUser();
+    const { user } = useAuth();
     const [activeTab, setActiveTab] = useState('Overview');
+    const [displayName, setDisplayName] = useState("");
+    const [emailNotifications, setEmailNotifications] = useState(true);
+    const [savingProfile, setSavingProfile] = useState(false);
+    const [savingNotifications, setSavingNotifications] = useState(false);
+    const [deleteOpen, setDeleteOpen] = useState(false);
+    const [deleteConfirmation, setDeleteConfirmation] = useState("");
+    const [deletingAccount, setDeletingAccount] = useState(false);
+    const mfaEnabled = Boolean(user && multiFactor(user).enrolledFactors.length);
+
+    useEffect(() => {
+        if (!profile) return;
+        setDisplayName(profile.displayName || "");
+        setEmailNotifications(profile.preferences?.emailNotifications ?? true);
+    }, [profile]);
+
+    async function saveProfile() {
+        const nextName = displayName.trim();
+        if (!profile || !user || !nextName) {
+            toast.error("Enter a display name before saving.");
+            return;
+        }
+        setSavingProfile(true);
+        try {
+            await updateProfile(user, { displayName: nextName });
+            await updateDoc(doc(db, "users", user.uid), { displayName: nextName });
+            toast.success("Profile name saved.");
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Could not save profile changes.");
+        } finally {
+            setSavingProfile(false);
+        }
+    }
+
+    async function changeEmailNotifications(enabled: boolean) {
+        if (!user) return;
+        const previous = emailNotifications;
+        setEmailNotifications(enabled);
+        setSavingNotifications(true);
+        try {
+            await updateDoc(doc(db, "users", user.uid), { "preferences.emailNotifications": enabled });
+            toast.success("Email preference saved.");
+        } catch (error) {
+            setEmailNotifications(previous);
+            toast.error(error instanceof Error ? error.message : "Could not save this preference.");
+        } finally {
+            setSavingNotifications(false);
+        }
+    }
+
+    async function deleteAccount() {
+        if (!user || !profile || deleteConfirmation !== "DELETE") return;
+        setDeletingAccount(true);
+        const profileRef = doc(db, "users", user.uid);
+        try {
+            await deleteDoc(profileRef);
+            try {
+                await deleteUser(user);
+                toast.success("Your Firebase account and APIVERSE profile were deleted.");
+                setDeleteOpen(false);
+            } catch (error) {
+                await setDoc(profileRef, profile);
+                throw error;
+            }
+        } catch (error) {
+            const code = (error as { code?: string })?.code;
+            toast.error(code === "auth/requires-recent-login"
+                ? "For security, sign out and sign back in before deleting your account. Your profile was restored."
+                : error instanceof Error ? error.message : "Account deletion failed. Your profile was restored when possible.");
+        } finally {
+            setDeletingAccount(false);
+        }
+    }
 
     if (loading) {
         return (
@@ -465,20 +544,21 @@ export default function Dashboard() {
                                                     <label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground ml-2">Public Identity</label>
                                                     <input 
                                                         className="w-full h-12 bg-foreground/5 border border-border rounded-xl px-4 text-sm font-bold focus:ring-1 focus:ring-indigo-500/50 outline-none" 
-                                                        defaultValue={profile.displayName}
+                                                        value={displayName}
+                                                        onChange={(event) => setDisplayName(event.target.value)}
                                                     />
                                                 </div>
                                                 <div className="space-y-2">
                                                     <label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground ml-2">Email Hook</label>
                                                     <input 
                                                         className="w-full h-12 bg-foreground/5 border border-border rounded-xl px-4 text-sm font-bold text-muted-foreground/50 outline-none" 
-                                                        defaultValue="tyagiharsh2627@gmail.com"
+                                                        value={profile.email}
                                                         disabled
                                                     />
                                                 </div>
                                             </div>
-                                            <Button className="w-full mt-8 bg-indigo-500 hover:bg-indigo-600 rounded-xl uppercase font-black text-[10px] tracking-widest h-12">
-                                                Commit Changes
+                                            <Button onClick={saveProfile} disabled={savingProfile || !displayName.trim()} className="w-full mt-8 bg-indigo-500 hover:bg-indigo-600 rounded-xl uppercase font-black text-[10px] tracking-widest h-12">
+                                                {savingProfile ? "Saving..." : "Save Profile"}
                                             </Button>
                                         </Card>
                                     </div>
@@ -490,32 +570,47 @@ export default function Dashboard() {
                                                 <div className="flex items-center justify-between">
                                                     <div>
                                                         <p className="text-sm font-black uppercase tracking-tight">Email Notifications</p>
-                                                        <p className="text-[10px] text-muted-foreground font-black tracking-widest uppercase">Usage alerts & billing</p>
+                                                        <p className="text-[10px] text-muted-foreground font-black tracking-widest uppercase">Save email preference</p>
                                                     </div>
-                                                    <div className="w-10 h-5 bg-indigo-500 rounded-full flex items-center px-1">
-                                                        <div className="w-3 h-3 bg-white rounded-full translate-x-5" />
-                                                    </div>
+                                                    <button type="button" role="switch" aria-checked={emailNotifications} aria-label="Email notifications" disabled={savingNotifications} onClick={() => void changeEmailNotifications(!emailNotifications)} className={`w-10 h-5 rounded-full flex items-center px-1 transition-colors disabled:opacity-50 ${emailNotifications ? "bg-indigo-500" : "bg-foreground/10"}`}>
+                                                        <span className={`w-3 h-3 bg-white rounded-full transition-transform ${emailNotifications ? "translate-x-5" : "translate-x-0"}`} />
+                                                    </button>
                                                 </div>
                                                 <div className="flex items-center justify-between">
                                                     <div>
                                                         <p className="text-sm font-black uppercase tracking-tight">Two-Factor Auth</p>
-                                                        <p className="text-[10px] text-muted-foreground font-black tracking-widest uppercase">mTLS + biometric verify</p>
+                                                        <p className="text-[10px] text-muted-foreground font-black tracking-widest uppercase">Firebase account security</p>
                                                     </div>
-                                                    <div className="w-10 h-5 bg-foreground/10 rounded-full flex items-center px-1">
-                                                        <div className="w-3 h-3 bg-white/20 rounded-full" />
-                                                    </div>
+                                                    <Button type="button" variant="outline" size="sm" onClick={() => toast.info("SMS multi-factor setup and sign-in recovery are not configured in APIVERSE yet. No security setting was changed.")}>{mfaEnabled ? "Enabled in Firebase" : "Not configured"}</Button>
                                                 </div>
                                                  <div className="flex items-center justify-between">
                                                     <div>
                                                         <p className="text-sm font-black uppercase tracking-tight text-red-500">Danger Zone</p>
-                                                        <p className="text-[10px] text-muted-foreground font-black tracking-widest uppercase">Terminate profile & purge records</p>
+                                                        <p className="text-[10px] text-muted-foreground font-black tracking-widest uppercase">Delete Firebase account and profile</p>
                                                     </div>
-                                                    <Button variant="ghost" className="text-red-500 uppercase text-[8px] font-black tracking-widest h-8">Delete Node</Button>
+                                                    <Button variant="ghost" onClick={() => { setDeleteConfirmation(""); setDeleteOpen(true); }} className="text-red-500 uppercase text-[8px] font-black tracking-widest h-8">Delete Account</Button>
                                                 </div>
                                             </div>
+                                            <p className="mt-4 text-[10px] text-muted-foreground">This saves your preference to your Firebase profile. APIVERSE does not currently send usage or billing emails.</p>
                                         </Card>
                                     </div>
                                 </div>
+                                <Dialog open={deleteOpen} onOpenChange={(open) => { if (!deletingAccount) setDeleteOpen(open); }}>
+                                    <DialogContent className="bg-background border-border">
+                                        <DialogHeader>
+                                            <DialogTitle>Delete your APIVERSE account?</DialogTitle>
+                                            <DialogDescription>This permanently deletes your Firebase Authentication account and APIVERSE profile. Other records are not automatically purged. This may require you to sign in again first.</DialogDescription>
+                                        </DialogHeader>
+                                        <label className="space-y-2 text-sm font-medium">
+                                            Type DELETE to confirm
+                                            <input value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} className="w-full h-11 rounded-xl border border-border bg-foreground/5 px-3" autoComplete="off" />
+                                        </label>
+                                        <DialogFooter>
+                                            <Button variant="outline" disabled={deletingAccount} onClick={() => setDeleteOpen(false)}>Cancel</Button>
+                                            <Button variant="destructive" disabled={deletingAccount || deleteConfirmation !== "DELETE"} onClick={() => void deleteAccount()}>{deletingAccount ? "Deleting..." : "Permanently delete account"}</Button>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
                             </div>
                         )}
                     </div>
